@@ -7,7 +7,7 @@ $origem = Join-Path $raiz "packages\desktop\dist\win-unpacked"
 if (-not (Test-Path (Join-Path $origem "Codemega.exe"))) { throw "Compile primeiro: bash codemega/compilar.sh" }
 $versao = (Get-Content (Join-Path $origem "resources\codemega-cli.version") -Raw).Trim()
 $commit = (git -C $raiz rev-parse --short HEAD).Trim()
-$destino = "D:\DevTools\codemega\$versao-$commit"
+$destino = "D:\DevTools\codemega\$versao"
 if (Test-Path $destino) { Write-Host "Já instalado: $destino" } else {
   New-Item -ItemType Directory -Force $destino | Out-Null
   Copy-Item -Recurse -Force (Join-Path $origem "*") $destino

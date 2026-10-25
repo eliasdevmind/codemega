@@ -6,7 +6,10 @@
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="/d/DevTools/bun/1.4.4:$PATH"
-export OPENCODE_CHANNEL=dev OPENCODE_VERSION="${CODEMEGA_VERSAO:-2.1.4}"
+# Cada compilação ganha um número próprio (base 2.1.4 + commits do Codemega + commit atual). Sem isso o app
+# reaproveitava a cópia do motor guardada para "2.1.4" e nunca usava o motor novo.
+VERSAO_PADRAO="2.1.4-cm.$(git -C "$RAIZ" rev-list --count v2.1.4..HEAD).$(git -C "$RAIZ" rev-parse --short=7 HEAD)"
+export OPENCODE_CHANNEL=dev OPENCODE_VERSION="${CODEMEGA_VERSAO:-$VERSAO_PADRAO}"
 export BUN_INSTALL_CACHE_DIR='D:\DevTools\bun\cache'
 export ELECTRON_CACHE='D:\DevTools\electron-cache' ELECTRON_BUILDER_CACHE='D:\DevTools\electron-builder-cache'
 export TEMP='D:\DevTools\build\tmp' TMP='D:\DevTools\build\tmp'
