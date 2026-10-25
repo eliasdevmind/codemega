@@ -94,8 +94,6 @@ export const Plugin = define({
       for (const current of editor.list()) {
         editor.update(current.id, (agent) => {
           agent.permissions.push(...permissions)
-          if (globalFallback !== undefined) agent.fallback = globalFallback.map(toModelRef)
-          if (globalResume !== undefined) agent.resume = [...globalResume]
         })
       }
 
@@ -134,6 +132,17 @@ export const Plugin = define({
           })
         }
       }
+
+      // Codemega: depois de todos os documentos (inclusive agentes em .md de projetos), quem não tem lista própria
+      // recebe a global de modelos de reserva e de retomada.
+      if (globalFallback !== undefined || globalResume !== undefined)
+        for (const current of editor.list()) {
+          editor.update(current.id, (agent) => {
+            if (globalFallback !== undefined && agent.fallback === undefined)
+              agent.fallback = globalFallback.map(toModelRef)
+            if (globalResume !== undefined && agent.resume === undefined) agent.resume = [...globalResume]
+          })
+        }
     })
   }),
 })
