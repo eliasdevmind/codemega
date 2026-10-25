@@ -379,10 +379,16 @@ const layer = Layer.effect(
               // Codemega: no model left — pause (the app shows the countdown), then start over from the first model.
               const minutes = loaded.agent.info.resume ?? DEFAULT_RESUME
               if (resumes >= minutes.length) return yield* new StepFailedError({ error: outcome.error })
-              const delay = Math.max(0, minutes[resumes]) * 60_000
+              // Limite de pedidos costuma passar rápido: espera o que o provedor pediu, ou 1 minuto na primeira vez.
+              const retryAfter = "retryAfterMs" in outcome.error ? outcome.error.retryAfterMs : undefined
+              const delay =
+                outcome.error.type === "provider.rate-limit" && resumes === 0
+                  ? Math.min(Math.max(retryAfter ?? 60_000, 15_000), minutes[0] * 60_000)
+                  : Math.max(0, minutes[resumes]) * 60_000
               resumes++
               yield* Effect.logWarning("codemega resume scheduled", {
-                minutes: minutes[resumes - 1],
+                seconds: Math.round(delay / 1000),
+                reason: outcome.error.message,
                 attempt: resumes,
                 error: outcome.error.type,
               })
@@ -398,6 +404,7 @@ const layer = Layer.effect(
               from: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
               to: `${nextFallback.providerID}/${nextFallback.id}`,
               error: outcome.error.type,
+              reason: outcome.error.message,
             })
             fallbackModels.set(sessionID, nextFallback)
           }),
