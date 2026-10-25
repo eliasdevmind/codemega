@@ -199,8 +199,11 @@ const layer = Layer.effect(
       return selected
     })
 
-    /** Codemega: minutes between automatic resumes when no model is left (about 5.5 hours in total). */
-    const DEFAULT_RESUME = [5, 15, 30, 60, 60, 60, 60, 60]
+    /**
+     * Codemega: minutes between automatic resumes when no model is left. Off unless the config sets `resume`
+     * (the Codemega global config ships with [5, 15, 30, 60, 60, 60, 60, 60], about 5.5 hours in total).
+     */
+    const DEFAULT_RESUME: readonly number[] = []
 
     /** Codemega: the model each Session switched to after a fallback, kept for its next Steps. */
     const fallbackModels = new Map<SessionSchema.ID, NonNullable<SessionSchema.Info["model"]>>()
@@ -304,7 +307,11 @@ const layer = Layer.effect(
               retry: proposed,
             }),
           recoverContinuation,
-          fallback: nextFallback !== undefined || resumes < (loaded.agent.info.resume ?? DEFAULT_RESUME).length,
+          fallback: nextFallback
+            ? "switch"
+            : resumes < (loaded.agent.info.resume ?? DEFAULT_RESUME).length
+              ? "resume"
+              : false,
           recoverOverflow: Effect.suspend(() =>
             recoverOverflow
               ? compaction
@@ -407,6 +414,8 @@ const layer = Layer.effect(
               reason: outcome.error.message,
             })
             fallbackModels.set(sessionID, nextFallback)
+            // The failed attempt stays in the conversation with its reason; the next model answers in a new message.
+            assistantMessageID = SessionMessage.ID.create()
           }),
         })
         if (completed !== undefined) return completed

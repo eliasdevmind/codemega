@@ -311,8 +311,48 @@
   color: var(--cm-bad);
 }
 .cm-prod-models li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cm-prod-models-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--v2-background-bg-layer-01);
+}
+.cm-prod-models li:last-child .cm-prod-models-row {
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+.cm-prod-models-name {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-family-mono);
   font-size: 11.5px;
+  color: var(--v2-text-text-contrast);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-prod-models-why {
+  padding-left: 10px;
+  font-size: 11px;
+  color: var(--cm-star);
+}
+.cm-prod-switch {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.07);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  color: #a5f3fc;
+}
+.cm-prod-switch-icon {
+  font-size: 15px;
+  color: var(--cm-cyan);
 }
 .cm-prod-empty {
   margin-top: 24px;
@@ -323,6 +363,53 @@
 .cm-prod-empty p {
   font-size: 12.5px;
   margin-top: 8px;
+}
+.cm-prod-team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm-prod-team li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-border-border-muted);
+  min-width: 0;
+}
+.cm-prod-team li[data-state="working"] {
+  border-color: rgba(34, 211, 238, 0.4);
+  box-shadow: 0 0 18px -10px rgba(34, 211, 238, 0.8);
+}
+.cm-prod-team-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.cm-prod-team-agent {
+  color: var(--v2-text-text-contrast);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.cm-prod-team-title,
+.cm-prod-team-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+.cm-prod-team-model {
+  max-width: 40%;
+  font-family: var(--font-family-mono);
+}
+.cm-prod-tab-dot[data-state="done"] {
+  background: #4ade80;
 }
 .cm-prod-tab-dot {
   width: 7px;

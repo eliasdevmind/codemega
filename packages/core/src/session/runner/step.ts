@@ -57,8 +57,12 @@ interface Input {
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   readonly recoverContinuation: boolean
-  /** Codemega: true when the runner can still switch to a fallback model or pause and resume later. */
-  readonly fallback: boolean
+  /**
+   * Codemega: what the runner does when this model fails before any output — `switch` to the next fallback model
+   * (this attempt is recorded as failed, so the switch shows in the conversation), `resume` after a pause (this
+   * attempt shows the countdown), or `false` (the error ends the step as usual).
+   */
+  readonly fallback: "switch" | "resume" | false
   /** The runner owns compaction policy; the attempt invokes it only before durable output. */
   readonly recoverOverflow: Effect.Effect<boolean>
 }
@@ -223,8 +227,11 @@ export const make = Effect.gen(function* () {
           return Outcome.Retry({ error: llmError, decision: retry })
         }
         if (llmError && input.fallback && !recorded.outputStarted && FALLBACK_ERRORS.has(llmError.type)) {
-          // Like a retry, the next attempt (other model, or the same after a pause) continues this assistant message.
-          yield* publisher.startAssistant()
+          if (input.fallback === "switch") {
+            // Grava a tentativa como falha (com o motivo) para a troca aparecer na conversa e no painel Produção.
+            yield* publisher.failAssistant(llmError)
+            yield* publisher.publishStepFailure()
+          } else yield* publisher.startAssistant()
           return Outcome.Fallback({ error: llmError })
         }
         if (llmError) yield* publisher.failAssistant(llmError)

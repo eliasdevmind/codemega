@@ -1115,6 +1115,7 @@ export const dict = {
   "codemega.mcp.custom.name": "Nome (ex.: minhas-ferramentas)",
   "codemega.mcp.custom.target": "npx -y nome-do-pacote   ou   https://exemplo.com/mcp",
   "codemega.provider.zen.note": "Modelos grátis sem chave (cota diária); entre com a conta para ter mais",
+  "codemega.model.freeOnly": "Só grátis",
   "codemega.provider.openrouter.note": "Modelos \":free\" grátis com conta grátis; os mais rápidos nos testes do Codemega",
   "codemega.provider.nvidia.note": "Chave grátis em build.nvidia.com; boa reserva quando outras cotas acabam",
   "codemega.provider.ollama.note": "Plano grátis com gemma4 e gpt-oss (limites por hora e por semana)",

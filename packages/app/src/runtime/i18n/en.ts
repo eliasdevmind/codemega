@@ -694,6 +694,7 @@ export const dict = {
   "settings.about.firstPublished": "First published in Missouri, USA",
   "settings.about.firstIllustrated": "First illustrated in London, England",
   "codemega.provider.zen.note": "Free models with no key (daily quota); sign in for more",
+  "codemega.model.freeOnly": "Free only",
   "codemega.provider.openrouter.note": "Free \":free\" models with a free account; the fastest in Codemega's tests",
   "codemega.provider.nvidia.note": "Free API key at build.nvidia.com; good backup when other quotas run out",
   "codemega.provider.ollama.note": "Free plan with gemma4 and gpt-oss (hourly and weekly limits)",

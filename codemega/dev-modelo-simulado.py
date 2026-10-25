@@ -49,12 +49,42 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         mensagens = corpo.get("messages", [])
+        if corpo.get("model") == "cheio":  # simula um provedor sem cota: testa a troca automática de modelo
+            erro = json.dumps({"error": {"message": "Rate limit exceeded: free-models-per-day", "code": 429}}).encode()
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Retry-After", "20")
+            self.send_header("Content-Length", str(len(erro)))
+            self.end_headers()
+            self.wfile.write(erro)
+            return
         if not corpo.get("tools"):  # título da sessão e outros pedidos sem ferramentas
             return self._stream([self._texto("Teste do painel Produção")], "stop")
         # Conta só os passos depois do último pedido do usuário: cada pedido roda o roteiro inteiro de novo.
-        ultimo_pedido = max((i for i, m in enumerate(mensagens) if m.get("role") == "user"), default=-1)
+        # Avisos do sistema e de funcionários que terminaram chegam como "user" (<system-update>, <subagent …>):
+        # não são pedido novo.
+        def aviso(m):
+            texto = str(m.get("content")).lstrip().removeprefix("[{'type': 'text', 'text': '")
+            return texto.startswith(("<system-update>", "<subagent"))
+
+        ultimo_pedido = max((i for i, m in enumerate(mensagens) if m.get("role") == "user" and not aviso(m)), default=-1)
+        # Um funcionário (subagente) segue o roteiro normal, mesmo que tenha herdado o modelo "equipe".
+        funcionario = any(m.get("role") == "user" and "You are a subagent" in str(m.get("content")) for m in mensagens)
         passo = sum(1 for m in mensagens[ultimo_pedido + 1:] if m.get("role") == "tool")
+        if "--depurar" in sys.argv:
+            papeis = [(m.get("role"), str(m.get("content"))[:40]) for m in mensagens]
+            print(f"modelo={corpo.get('model')} passo={passo} mensagens={papeis}", flush=True)
         time.sleep(ESPERA)
+        if corpo.get("model") == "equipe" and not funcionario:  # delega duas tarefas ao mesmo tempo: testa o paralelo
+            if passo == 0:
+                chamadas = [{"index": i, "id": f"call_eq{i}", "type": "function",
+                             "function": {"name": "subagent", "arguments": json.dumps(
+                                 {"agent": "general", "description": f"Tarefa {nome}", "prompt": f"Faça a tarefa {nome}.",
+                                  "background": True}, ensure_ascii=False)}}
+                            for i, nome in enumerate(["A", "B"])]
+                return self._stream([self._texto("Vou dividir em duas tarefas, ao mesmo tempo.\n"),
+                                     {"tool_calls": chamadas}], "tool_calls")
+            return self._stream([self._texto("A equipe está trabalhando; quando as duas tarefas terminarem, eu junto.")], "stop")
         if passo < len(ROTEIRO):
             fala, ferramenta, argumentos = ROTEIRO[passo]
             chamada = {"index": 0, "id": f"call_{passo}", "type": "function",

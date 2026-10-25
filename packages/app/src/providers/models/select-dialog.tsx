@@ -49,6 +49,16 @@ const modelKey = (model: ModelItem) => `${model.provider.id}:${model.id}`
 
 const manageKey = "action:manage"
 
+const FREE_ONLY_KEY = "codemega.model.freeOnly"
+
+function readFreeOnly() {
+  try {
+    return localStorage.getItem(FREE_ONLY_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
 const sortModelGroups = (a: { category: string; items: ModelItem[] }, b: { category: string; items: ModelItem[] }) => {
   const aIndex = popularProviders.indexOf(a.category)
   const bIndex = popularProviders.indexOf(b.category)
@@ -94,7 +104,18 @@ const ModelList: Component<{
       },
     ),
   )
-  const models = createMemo(() => controller.models(store.search))
+  // Codemega: filtro "Só grátis", lembrado entre aberturas.
+  const [freeOnly, setFreeOnly] = createSignal(readFreeOnly())
+  const toggleFreeOnly = () => {
+    const next = !freeOnly()
+    setFreeOnly(next)
+    try {
+      localStorage.setItem(FREE_ONLY_KEY, next ? "1" : "0")
+    } catch {}
+  }
+  const listModels = (search: string) =>
+    controller.models(search).filter((item) => !freeOnly() || isFreeModel(item))
+  const models = createMemo(() => listModels(store.search))
   const modelGroups = createMemo(() => controller.groups(models()))
   const managed = createMemo(() => consoleModelGroup(controller.all()))
   const expanded = (provider: string) => store.search.length > 0 || !store.collapsed[provider]
@@ -108,7 +129,7 @@ const ModelList: Component<{
   let scrollRef: HTMLDivElement | undefined
 
   const setSearch = (value: string) => {
-    const first = controller.models(value).find((item) => value.length > 0 || !store.collapsed[item.provider.id])
+    const first = listModels(value).find((item) => value.length > 0 || !store.collapsed[item.provider.id])
     setStore({ search: value, active: first ? modelKey(first) : "" })
   }
 
@@ -183,7 +204,11 @@ const ModelList: Component<{
 
   return (
     <div class="flex min-h-0 flex-1 flex-col">
-      <div data-slot="model-selector-search" class="shrink-0 pt-px pb-3" classList={{ "px-4": !props.mobile }}>
+      <div
+        data-slot="model-selector-search"
+        class="flex shrink-0 items-center gap-2 pt-px pb-3"
+        classList={{ "px-4": !props.mobile }}
+      >
         <TextInput
           type="search"
           appearance="base"
@@ -224,6 +249,19 @@ const ModelList: Component<{
           clearLabel={language.t("common.clear")}
           onClearClick={() => setSearch("")}
         />
+        <button
+          type="button"
+          data-slot="model-selector-free-only"
+          aria-pressed={freeOnly()}
+          onClick={toggleFreeOnly}
+          class="shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-12-medium transition-colors"
+          classList={{
+            "border-v2-state-border-success bg-v2-state-bg-success text-v2-state-fg-success": freeOnly(),
+            "border-v2-border-border-base text-v2-text-text-muted hover:text-v2-text-text-base": !freeOnly(),
+          }}
+        >
+          {language.t("codemega.model.freeOnly")}
+        </button>
       </div>
       <div class="relative min-h-0" classList={{ "flex-1": !props.mobile }}>
         <div
@@ -469,7 +507,10 @@ function createModelSelectorController(input: {
         ? allModels().filter((item) => matchesModelSearch(query, [item.name, item.id, item.provider.name]))
         : allModels()
 
-      return [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+      // Codemega: os grátis primeiro (dentro de cada provedor também), depois por nome.
+      return [...filtered].sort(
+        (a, b) => Number(isFreeModel(b)) - Number(isFreeModel(a)) || a.name.localeCompare(b.name),
+      )
     },
     groups: (models: ModelItem[]) => {
       const byProvider = new Map<string, ModelItem[]>()

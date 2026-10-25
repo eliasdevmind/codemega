@@ -17,8 +17,24 @@ function modelKey(model: ModelKey) {
   return `${model.providerID}:${model.modelID}`
 }
 
-export const isFreeModel = (model: { provider: { id: string }; cost?: { input: number } }) =>
-  model.provider.id === "opencode" && (!model.cost || model.cost.input === 0)
+type ModelPrice = { readonly input: number; readonly output?: number }
+
+/**
+ * Codemega: grátis em qualquer provedor — nome terminado em ":free"/"-free" (OpenRouter, Zen) ou preço zero na
+ * entrada e na saída. Sem preço conhecido, só os do Zen (opencode) contam como grátis.
+ */
+export const isFreeModel = (model: {
+  id?: string
+  provider: { id: string }
+  cost?: ModelPrice | readonly ModelPrice[]
+}) => {
+  if (model.id && /[:-]free$/i.test(model.id)) return true
+  const prices = model.cost === undefined ? [] : Array.isArray(model.cost) ? model.cost : [model.cost]
+
+  if (prices.length === 0) return model.provider.id === "opencode"
+
+  return prices.every((price: ModelPrice) => price.input === 0 && (price.output ?? 0) === 0)
+}
 
 const createModelsController = (directory: Accessor<string | undefined>) => {
   const providers = useProviders(() => directory())

@@ -2,7 +2,7 @@
 import { For, Show, createMemo, createSignal, onCleanup, type JSX } from "solid-js"
 import { useExtension, type MountedSession } from "../sdk"
 import type definition from "./index"
-import { basename, duration, production, situation, type Step, type StepKind } from "./model"
+import { basename, duration, modelName, production, providerName, situation, type Step, type StepKind } from "./model"
 
 const ICON: Readonly<Record<StepKind, string>> = {
   create: "✚",
@@ -57,7 +57,45 @@ export function ProductionPanel(props: { session: MountedSession }) {
   const plan = createMemo(() => view().plan)
   const planDone = createMemo(() => plan().filter((item) => item.status === "completed").length)
   const recent = createMemo(() => view().steps.toReversed().slice(0, 14))
+
+  // Os funcionários (subagentes) que esta sessão chamou, inclusive os que trabalham em paralelo.
+  const team = createMemo(() => {
+    const id = props.session.id
+
+    if (!id) return []
+
+    return data()
+      .session.family(id)
+      .flatMap((child) => {
+        const info = child === id ? undefined : data().session.get(child)
+
+        if (!info || info.parentID !== id) return []
+        const status = data().session.status(child)
+        const state = status === "running" ? "working" : info.outcome === "failed" ? "failed" : "done"
+
+        return [{ id: child, agent: info.agent ?? "", title: info.title ?? "", model: info.model?.id ?? "", state }]
+      })
+  })
+
+  const teamWorking = createMemo(() => team().filter((member) => member.state === "working").length)
   const model = createMemo(() => view().models.at(-1)?.model)
+
+  // A troca de modelo mais recente, se aconteceu há menos de 10 minutos: fica em destaque no topo.
+  const switched = createMemo(() => {
+    const last = view().models.at(-1)
+    const before = view().models.at(-2)
+
+    if (!last || !before || !last.reason || now() - last.at > 600_000) return undefined
+
+    return { from: before.model, to: last.model, reason: last.reason }
+  })
+
+  const reason = (type: string) => {
+    const key = `reason.${type.replace("provider.", "")}`
+    const text = ctx.t(key)
+
+    return text === key ? type : text
+  }
 
   const label = (step: Step) => ctx.t(`step.${step.kind}`, { target: step.target ? basename(step.target) : step.tool })
   const stepTime = (step: Step) => duration((step.ended ?? now()) - step.started)
@@ -88,6 +126,19 @@ export function ProductionPanel(props: { session: MountedSession }) {
         </Show>
         <Show when={state() === "failed" && view().error}>
           {(message) => <div class="cm-prod-error">{message()}</div>}
+        </Show>
+        <Show when={switched()}>
+          {(change) => (
+            <div class="cm-prod-switch">
+              <span class="cm-prod-switch-icon">⇄</span>
+              <div>
+                <div>{ctx.t("switch.to", { model: modelName(change().to), provider: providerName(change().to) })}</div>
+                <div class="cm-prod-muted">
+                  {ctx.t("switch.why", { model: modelName(change().from), reason: reason(change().reason) })}
+                </div>
+              </div>
+            </div>
+          )}
         </Show>
         <div class="cm-prod-chips">
           <Show when={model()}>{(name) => <span class="cm-prod-chip">{name()}</span>}</Show>
@@ -123,6 +174,28 @@ export function ProductionPanel(props: { session: MountedSession }) {
           <span class="cm-prod-star">✦</span>
           <div>{ctx.t("interrupted")}</div>
         </div>
+      </Show>
+
+      <Show when={team().length > 0}>
+        <Section
+          title={ctx.t("section.team")}
+          aside={teamWorking() > 0 ? ctx.t("team.parallel", { count: String(teamWorking()) }) : String(team().length)}
+        >
+          <ul class="cm-prod-team">
+            <For each={team()}>
+              {(member) => (
+                <li data-state={member.state} title={member.title}>
+                  <span class="cm-prod-tab-dot" data-state={member.state} />
+                  <div class="cm-prod-team-main">
+                    <span class="cm-prod-team-agent">{member.agent || member.title}</span>
+                    <span class="cm-prod-muted cm-prod-team-title">{member.title}</span>
+                  </div>
+                  <span class="cm-prod-muted cm-prod-team-model">{modelName(member.model)}</span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Section>
       </Show>
 
       <Show when={plan().length > 0}>
@@ -176,16 +249,18 @@ export function ProductionPanel(props: { session: MountedSession }) {
         </Section>
       </Show>
 
-      <Show when={view().models.length > 1}>
-        <Section title={ctx.t("section.models")}>
+      <Show when={view().models.length > 0}>
+        <Section title={ctx.t("section.models")} aside={String(view().models.length)}>
           <ol class="cm-prod-models">
             <For each={view().models}>
-              {(use, index) => (
+              {(use) => (
                 <li>
-                  <Show when={index() > 0}>
-                    <span class="cm-prod-muted">→ </span>
-                  </Show>
-                  {use.model}
+                  <Show when={use.reason}>{(why) => <div class="cm-prod-models-why">✕ {reason(why())}</div>}</Show>
+                  <div class="cm-prod-models-row">
+                    <span class="cm-prod-models-name">{modelName(use.model)}</span>
+                    <span class="cm-prod-muted">{providerName(use.model)}</span>
+                    <span class="cm-prod-muted">×{use.count}</span>
+                  </div>
                 </li>
               )}
             </For>

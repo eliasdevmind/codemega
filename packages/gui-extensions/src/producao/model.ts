@@ -49,6 +49,10 @@ export interface ModelUse {
   readonly model: string
   /** Quantas respostas usaram esse modelo seguidas. */
   readonly count: number
+  /** Por que o modelo anterior foi trocado por este (tipo do erro, ex.: provider.free-limit). */
+  readonly reason?: string
+  /** Quando a troca aconteceu, em milissegundos. */
+  readonly at: number
 }
 
 /** Tudo o que o painel mostra de uma sessão. */
@@ -153,6 +157,8 @@ export function production(messages: readonly SessionMessageInfo[]): Production 
   let paused: Production["paused"]
   let error: string | undefined
   let outcome: Production["outcome"]
+  // O erro da última tentativa que falhou sem resposta: o motivo da próxima troca de modelo.
+  let failure: string | undefined
   let tokens = 0
   let started: number | undefined
 
@@ -166,8 +172,9 @@ export function production(messages: readonly SessionMessageInfo[]): Production 
     const model = `${message.model.providerID}/${message.model.id}`
     const last = models.at(-1)
 
-    if (last?.model === model) models[models.length - 1] = { model, count: last.count + 1 }
-    else models.push({ model, count: 1 })
+    if (last?.model === model) models[models.length - 1] = { ...last, count: last.count + 1 }
+    else models.push({ model, count: 1, reason: failure, at: message.time.created })
+    failure = message.error && message.content.length === 0 ? message.error.type : undefined
 
     if (message.tokens) tokens += message.tokens.input + message.tokens.output + message.tokens.reasoning
     paused = message.retry
@@ -220,6 +227,16 @@ export function situation(view: Production, running: boolean, now: number): Situ
   if (view.error || view.outcome === "failed") return "failed"
 
   return view.steps.length || view.started ? "done" : "empty"
+}
+
+/** O nome curto de um modelo (sem o provedor): "openrouter/nvidia/x:free" vira "x:free". */
+export function modelName(model: string) {
+  return model.split("/").at(-1) ?? model
+}
+
+/** O provedor de "provedor/modelo". */
+export function providerName(model: string) {
+  return model.split("/")[0] ?? ""
 }
 
 /** Só o nome do arquivo de um caminho. */

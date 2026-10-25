@@ -117,7 +117,7 @@ for (const fixture of [
           },
           retry: (_cause, _error, retry) =>
             Effect.succeed(retry ? { retry: true, attempt: 2, delay: 0 } : { retry: false }),
-          fallback: false,
+          fallback: false as const,
           recoverContinuation: true,
           recoverOverflow: Effect.succeed(false),
         })
