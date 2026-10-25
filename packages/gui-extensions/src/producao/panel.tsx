@@ -1,6 +1,6 @@
 // Codemega: o painel "Produção ao vivo" — situação, plano, passo atual, passos, arquivos e modelos de uma sessão.
-import { For, Show, createMemo, createSignal, onCleanup, type JSX } from "solid-js"
-import { useExtension, type MountedSession } from "../sdk"
+import { For, Show, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js"
+import { useExtension, type MountedSession, type SessionScreen } from "../sdk"
 import type definition from "./index"
 import { basename, duration, modelName, production, providerName, situation, type Step, type StepKind } from "./model"
 
@@ -31,8 +31,46 @@ function Section(props: { title: string; aside?: JSX.Element; children: JSX.Elem
   )
 }
 
+/** Miniatura de uma imagem: endereço data: direto; arquivo carregado pela tela da sessão. */
+function Thumb(props: { source: string; screen: SessionScreen; onOpen: () => void }) {
+  const inline = () => props.source.startsWith("data:")
+  const path = () => (inline() ? "" : props.screen.file.resolve(props.source))
+
+  onMount(() => {
+    if (!inline()) void props.screen.file.sync(path(), { silent: true }).catch(() => undefined)
+  })
+
+  const url = createMemo((previous: string | undefined) => {
+    if (previous?.startsWith("blob:")) URL.revokeObjectURL(previous)
+
+    if (inline()) return props.source
+    const content = props.screen.file.get(path())?.content
+
+    if (!content || content.type !== "binary") return undefined
+    const bytes = content.bytes ?? Uint8Array.from(atob(content.content), (char) => char.charCodeAt(0))
+
+    // Copia para um ArrayBuffer comum (o Blob não aceita SharedArrayBuffer).
+    return URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: content.mimeType ?? "image/png" }))
+  })
+
+  onCleanup(() => {
+    const last = url()
+
+    if (last?.startsWith("blob:")) URL.revokeObjectURL(last)
+  })
+
+  return (
+    <button type="button" class="cm-prod-thumb" title={props.source} onClick={() => props.onOpen()}>
+      <Show when={url()} fallback={<span class="cm-prod-muted">…</span>}>
+        {(src) => <img src={src()} alt={basename(props.source)} loading="lazy" />}
+      </Show>
+      <span class="cm-prod-thumb-name">{basename(props.source)}</span>
+    </button>
+  )
+}
+
 /** O painel de uma sessão. */
-export function ProductionPanel(props: { session: MountedSession }) {
+export function ProductionPanel(props: { session: MountedSession; screen: SessionScreen }) {
   const ctx = useExtension<typeof definition>()
   const [now, setNow] = createSignal(Date.now())
   const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -213,6 +251,24 @@ export function ProductionPanel(props: { session: MountedSession }) {
               )}
             </For>
           </ul>
+        </Section>
+      </Show>
+
+      <Show when={view().images.length > 0}>
+        <Section title={ctx.t("section.images")} aside={String(view().images.length)}>
+          <div class="cm-prod-thumbs">
+            <For each={view().images}>
+              {(image) => (
+                <Thumb
+                  source={image.source}
+                  screen={props.screen}
+                  onOpen={() => {
+                    if (!image.source.startsWith("data:")) ctx.links.open({ href: image.source, exact: true })
+                  }}
+                />
+              )}
+            </For>
+          </div>
         </Section>
       </Show>
 

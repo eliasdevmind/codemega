@@ -31,6 +31,7 @@ export default {
   "reason.unknown": "provedor desconhecido",
   "section.team": "Equipe",
   "team.parallel": "{{count}} trabalhando em paralelo",
+  "section.images": "Imagens",
   "state.empty": "Aguardando",
   "pause.resume": "Retoma às {{time}} (em {{left}})",
   "pause.why": "Tentativa {{attempt}} · {{reason}}",

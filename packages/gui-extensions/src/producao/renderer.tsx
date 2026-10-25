@@ -50,7 +50,7 @@ const setup: Setup<typeof definition> = (ctx) => {
       region: "side",
       mobile: { title: ctx.t("mobile.title"), order: 5, kind: "menu", icon: "status" },
       list: () => [tab],
-      render: (props) => <ProductionPanel session={props.session} />,
+      render: (props) => <ProductionPanel session={props.session} screen={props.screen} />,
     }),
   )
 

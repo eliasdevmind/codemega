@@ -55,9 +55,19 @@ export interface ModelUse {
   readonly at: number
 }
 
+/** Uma imagem que a IA criou, editou, capturou ou recebeu de uma ferramenta. */
+export interface ImageRef {
+  /** Caminho do arquivo, ou um endereço data: com a imagem. */
+  readonly source: string
+  /** Quando apareceu, em milissegundos. */
+  readonly at: number
+}
+
 /** Tudo o que o painel mostra de uma sessão. */
 export interface Production {
   readonly plan: readonly PlanItem[]
+  /** As imagens mais recentes primeiro (até 12). */
+  readonly images: readonly ImageRef[]
   readonly steps: readonly Step[]
   readonly files: readonly FileChange[]
   readonly models: readonly ModelUse[]
@@ -148,11 +158,33 @@ function planOf(part: ToolPart): readonly PlanItem[] | undefined {
   return Option.getOrUndefined(decodePlan(metadata).pipe(Option.orElse(() => decodePlan(inputOf(part)))))?.todos
 }
 
+const IMAGE_FILE = /\.(png|jpe?g|webp|gif|bmp)$/i
+
+// Caminhos de imagem citados no texto de uma ferramenta (Windows ou relativos), ex.: a captura do Godot.
+const IMAGE_IN_TEXT = /(?:[A-Za-z]:[\\/]|\.{0,2}[\\/]|\b)[^\s"'`<>|*?]+\.(?:png|jpe?g|webp|gif|bmp)\b/gi
+
+function imagesOf(part: ToolPart, target: string) {
+  const found = new Set<string>()
+
+  if (IMAGE_FILE.test(target)) found.add(target)
+
+  if (part.state.status !== "completed" && part.state.status !== "error") return found
+
+  for (const item of part.state.content ?? []) {
+    if (item.type === "file" && item.mime.startsWith("image/")) found.add(item.uri)
+
+    if (item.type === "text") for (const match of item.text.match(IMAGE_IN_TEXT) ?? []) found.add(match)
+  }
+
+  return found
+}
+
 /** Monta a visão de produção a partir das mensagens da sessão (as mais antigas primeiro). */
 export function production(messages: readonly SessionMessageInfo[]): Production {
   let plan: readonly PlanItem[] = []
   const steps: Step[] = []
   const files = new Map<string, FileChange["change"]>()
+  const images = new Map<string, number>()
   const models: ModelUse[] = []
   let paused: Production["paused"]
   let error: string | undefined
@@ -193,6 +225,8 @@ export function production(messages: readonly SessionMessageInfo[]): Production 
       const target = targetOf(part)
       steps.push({ id: part.id, kind, tool: part.name, target, status, started: part.time.created, ended: part.time.completed })
 
+      for (const source of imagesOf(part, target)) images.set(source, part.time.completed ?? part.time.created)
+
       if ((kind === "create" || kind === "edit") && target && status !== "failed") {
         // Criado continua criado mesmo se depois for editado.
         if (files.get(target) !== "created") files.set(target, kind === "create" ? "created" : "edited")
@@ -204,6 +238,10 @@ export function production(messages: readonly SessionMessageInfo[]): Production 
     plan,
     steps,
     files: [...files].map(([path, change]) => ({ path, change })),
+    images: [...images]
+      .map(([source, at]) => ({ source, at }))
+      .toSorted((a, b) => b.at - a.at)
+      .slice(0, 12),
     models,
     paused,
     error,

@@ -27,6 +27,9 @@ import { llmClient } from "../../effect/app-node-platform.js"
 import { StepFailedError } from "../error.js"
 import { SessionRunnerRetry } from "./retry.js"
 import { SessionStep } from "./step.js"
+import type { SessionRunnerModel } from "./model.js"
+
+type SessionRunnerModelResolved = SessionRunnerModel.Resolved
 import { ToolOutput } from "../../tool-output.js"
 import { Plugin } from "../../plugin.js"
 import { MAX_STEPS_PROMPT } from "./max-steps.js"
@@ -205,6 +208,20 @@ const layer = Layer.effect(
      */
     const DEFAULT_RESUME: readonly number[] = []
 
+    const seesImages = (model: SessionRunnerModelResolved) =>
+      model.capabilities.input.some((item) => item.startsWith("image"))
+    /** The newest assistant message ran a tool that returned an image. */
+    const lastToolReturnedImage = (messages: ReadonlyArray<SessionMessage.Info>) => {
+      const last = messages.findLast((message) => message.type === "assistant")
+      if (!last || last.type !== "assistant") return false
+      return last.content.some(
+        (part) =>
+          part.type === "tool" &&
+          (part.state.status === "completed" || part.state.status === "error") &&
+          (part.state.content ?? []).some((item) => item.type === "file" && item.mime.startsWith("image/")),
+      )
+    }
+
     /** Codemega: the model each Session switched to after a fallback, kept for its next Steps. */
     const fallbackModels = new Map<SessionSchema.ID, NonNullable<SessionSchema.Info["model"]>>()
     const sameModel = (left: { providerID: string; id: string }, right: { providerID: string; id: string }) =>
@@ -254,6 +271,24 @@ const layer = Layer.effect(
           }
         }
         initial = undefined
+        // Codemega: a tool just returned an image (a screenshot, a render) and this model cannot see images: answer
+        // this step with the first fallback model that can, instead of letting a blind model guess what it shows.
+        if (!seesImages(loaded.model) && lastToolReturnedImage(loaded.messages)) {
+          const selected = yield* prepareContext(sessionID)
+          for (const candidate of loaded.agent.info.fallback ?? []) {
+            if (sameModel(candidate, loaded.model.ref)) continue
+            const alternative = yield* context
+              .load({ ...selected, session: { ...selected.session, model: candidate } })
+              .pipe(Effect.orElseSucceed(() => undefined))
+            if (!alternative || !seesImages(alternative.model)) continue
+            yield* Effect.logWarning("codemega vision", {
+              from: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
+              to: `${candidate.providerID}/${candidate.id}`,
+            })
+            loaded = alternative
+            break
+          }
+        }
         if (!tried.some((item) => sameModel(item, loaded.model.ref))) tried.push(loaded.model.ref)
         const nextFallback = (loaded.agent.info.fallback ?? []).find(
           (candidate) => !tried.some((item) => sameModel(item, candidate)),

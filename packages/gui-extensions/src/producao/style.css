@@ -411,6 +411,46 @@
 .cm-prod-tab-dot[data-state="done"] {
   background: #4ade80;
 }
+.cm-prod-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.cm-prod-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-border-border-muted);
+  cursor: zoom-in;
+  min-width: 0;
+  text-align: left;
+}
+.cm-prod-thumb:hover {
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 0 18px -10px rgba(124, 58, 237, 0.9);
+}
+.cm-prod-thumb img,
+.cm-prod-thumb > .cm-prod-muted {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 7px;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.04) 0% 25%, transparent 0% 50%) 50% / 12px 12px,
+    var(--v2-background-bg-deep);
+  display: grid;
+  place-items: center;
+}
+.cm-prod-thumb-name {
+  font-size: 10.5px;
+  color: var(--v2-text-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cm-prod-tab-dot {
   width: 7px;
   height: 7px;
