@@ -328,7 +328,7 @@ export const dict = {
   "error.page.action.checkUpdates": "Semak kemas kini",
   "error.page.action.updateTo": "Kemas kini ke {{version}}",
   "error.page.circular": "[Bersepusing]",
-  "error.page.report.prefix": "Sila laporkan ralat ini kepada pasukan Codemega",
+  "error.page.report.prefix": "Sila laporkan ralat ini kepada pasuka Codemega",
   "error.page.report.discord": "di Discord",
   "error.page.version": "Versi: {{version}}",
   "error.dev.rootNotFound":
@@ -349,7 +349,7 @@ export const dict = {
   "error.chain.responseBody": "Badan respons:\n{{body}}",
   "error.chain.didYouMean": "Adakah anda maksudkan: {{suggestions}}",
   "error.chain.modelNotFound": "Model tidak ditemui: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Semak konfigurasi anda (opencode.json) nama penyedia/model",
+  "error.chain.checkConfig": "Semak konfigurasi anda (codemega.json) nama penyedia/model",
   "error.chain.mcpFailed": 'Pelayan MCP "{{name}}" gagal. Nota, Codemega belum menyokong pengesahan MCP.',
   "error.chain.providerAuthFailed": "Pengesahan penyedia gagal ({{provider}}): {{message}}",
   "error.chain.providerInitFailed": 'Gagal memulakan penyedia "{{provider}}". Sila semak kelayakan dan konfigurasi.',
@@ -466,7 +466,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Kemahiran",
   "settings.extensions.availableAll": "Tersedia untuk semua projek",
-  "settings.extensions.manageConfig": "Urus dalam opencode.json",
+  "settings.extensions.manageConfig": "Urus dalam codemega.json",
   "settings.extensions.addSkills": "Cara menambah kemahiran",
   "project.settings.extensions.description": "Lihat sambungan yang tersedia untuk projek ini",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -667,7 +667,7 @@ export const dict = {
   "command.project.copyID": "Salin ID Projek",
   "command.session.copyID": "Salin ID Sesi",
   "server.row.incompatible":
-    "Pelayan ini menjalankan Codemega {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan kepada Codemega V2 untuk meneruskan.",
+    "Pelayan ini menjalanka Codemega {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan kepada Codemega V2 untuk meneruskan.",
   "toast.session.copyID.failed.title": "Gagal menyalin ID sesi",
   "toast.session.copyID.failed.description": "Ralat berlaku semasa menyalin ID sesi",
   "toast.project.copyID.failed.title": "Gagal menyalin ID projek",
@@ -677,7 +677,7 @@ export const dict = {
   "error.page.action.reload": "Muat semula",
   "session.error.incompatible": "Versi pelayan ini tidak disokong",
   "session.error.incompatible.description":
-    "{{server}} menjalankan Codemega {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan pelayan kepada Codemega V2 untuk meneruskan.",
+    "{{server}} menjalanka Codemega {{version}}, yang tidak serasi dengan aplikasi ini. Tingkatkan pelayan kepada Codemega V2 untuk meneruskan.",
   "session.background.moveInline": "Tekan {{keybind}} untuk mengalihkan kerja yang sedang berjalan ke latar belakang",
   "settings.general.row.terminalPlacement.title": "Kedudukan terminal",
   "settings.general.row.terminalPlacement.description": "Pilih tempat terminal dibuka dalam sesi",
@@ -794,7 +794,7 @@ export const dict = {
   "server.connect.failed": "Tidak dapat menyambung. Semak alamat pelayan dan kata laluan, kemudian cuba lagi.",
   "server.connect.scan": "Imbas kod QR",
   "server.connect.scan.description": "Tujukan kamera anda ke kod QR yang dipaparkan oleh pasangan opencode.",
-  "server.connect.scan.invalid": "Ini bukan kod pasangan Codemega. Imbas kod yang ditunjukkan oleh pasangan opencode.",
+  "server.connect.scan.invalid": "Ini bukan kod pasanga Codemega. Imbas kod yang ditunjukkan oleh pasangan opencode.",
   "server.connect.camera": "Memasangkan kamera",
   "server.connect.camera.starting": "Membuka kamera…",
   "server.connect.mixedContent":

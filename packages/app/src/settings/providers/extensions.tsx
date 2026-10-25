@@ -1,5 +1,6 @@
 import { Component, For, Show, createEffect, createMemo, createResource, createSignal } from "solid-js"
 import { Button } from "@opencode/ui/button"
+import { TextInput } from "@opencode/ui/text-input"
 import { catalog, type CatalogEntry } from "@opencode/schema/codemega-mcp-catalog"
 import { Icon } from "@opencode/ui/icon"
 import { Switch } from "@opencode/ui/switch"
@@ -63,6 +64,33 @@ export const SettingsExtensions: Component<{
     try {
       await serverSdk.api.config.update({ mcp: { [entry.id]: add ? structuredClone(entry.server) : null } } as never)
       // A configuração recarrega em segundo plano; dá um tempo para o servidor ligar antes de listar de novo.
+      await new Promise((done) => setTimeout(done, 1500))
+      await refetchMcp()
+    } catch (error) {
+      setCatalogError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setCatalogBusy(undefined)
+    }
+  }
+
+  // Codemega: MCP próprio, por comando local (ex.: npx -y pacote) ou por endereço (https://…/mcp).
+  const [customName, setCustomName] = createSignal("")
+  const [customTarget, setCustomTarget] = createSignal("")
+  const customValid = createMemo(() => /^[a-z0-9][a-z0-9_-]*$/i.test(customName().trim()) && customTarget().trim() !== "")
+  const addCustom = async () => {
+    if (!customValid() || catalogBusy()) return
+    const target = customTarget().trim()
+    const remote = /^https?:\/\//i.test(target)
+    const command = target.match(/"[^"]*"|\S+/g)?.map((part) => part.replace(/^"|"$/g, "")) ?? []
+    const server = remote
+      ? { type: "remote" as const, url: target, codemode: false }
+      : { type: "local" as const, command, codemode: false }
+    setCatalogBusy(customName().trim())
+    setCatalogError(undefined)
+    try {
+      await serverSdk.api.config.update({ mcp: { [customName().trim()]: server } } as never)
+      setCustomName("")
+      setCustomTarget("")
       await new Promise((done) => setTimeout(done, 1500))
       await refetchMcp()
     } catch (error) {
@@ -149,8 +177,8 @@ export const SettingsExtensions: Component<{
             </div>
             <div class="settings-section">
               <div class="flex items-center justify-between">
-                <span class="settings-extension-heading text-13-medium">Catálogo do Codemega</span>
-                <span class="text-13-regular text-v2-text-text-muted">Um clique para adicionar ou remover</span>
+                <span class="settings-extension-heading text-13-medium">{language.t("codemega.mcp.catalog.title")}</span>
+                <span class="text-13-regular text-v2-text-text-muted">{language.t("codemega.mcp.catalog.hint")}</span>
               </div>
               <Show when={catalogError()}>
                 <span class="text-13-regular text-v2-text-text-critical">{catalogError()}</span>
@@ -175,12 +203,56 @@ export const SettingsExtensions: Component<{
                         disabled={catalogBusy() !== undefined}
                         onClick={() => void setCatalogServer(entry, !installed().has(entry.id))}
                       >
-                        {catalogBusy() === entry.id ? "…" : installed().has(entry.id) ? "Remover" : "Adicionar"}
+                        {catalogBusy() === entry.id
+                          ? "…"
+                          : language.t(installed().has(entry.id) ? "codemega.mcp.remove" : "codemega.mcp.add")}
                       </Button>
                     </div>
                   )}
                 </For>
               </SettingsList>
+            </div>
+            <div class="settings-section">
+              <div class="flex items-center justify-between">
+                <span class="settings-extension-heading text-13-medium">{language.t("codemega.mcp.custom.title")}</span>
+                <span class="text-13-regular text-v2-text-text-muted">{language.t("codemega.mcp.custom.hint")}</span>
+              </div>
+              <form
+                class="flex flex-col gap-2 sm:flex-row"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void addCustom()
+                }}
+              >
+                <div class="sm:w-[180px]">
+                  <TextInput
+                    type="text"
+                    appearance="base"
+                    value={customName()}
+                    onInput={(event) => setCustomName(event.currentTarget.value)}
+                    placeholder={language.t("codemega.mcp.custom.name")}
+                    aria-label={language.t("codemega.mcp.custom.name")}
+                    spellcheck={false}
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <TextInput
+                    type="text"
+                    appearance="base"
+                    value={customTarget()}
+                    onInput={(event) => setCustomTarget(event.currentTarget.value)}
+                    placeholder={language.t("codemega.mcp.custom.target")}
+                    aria-label={language.t("codemega.mcp.custom.target")}
+                    spellcheck={false}
+                    autocomplete="off"
+                    style={{ "font-family": "var(--font-family-mono)" }}
+                  />
+                </div>
+                <Button type="submit" size="normal" variant="neutral" icon="plus" disabled={!customValid() || catalogBusy() !== undefined}>
+                  {language.t("codemega.mcp.add")}
+                </Button>
+              </form>
             </div>
           </Tabs.Content>
 

@@ -28,15 +28,25 @@ type ProviderSource = "env" | "api" | "account" | "config" | "custom"
 type ProviderItem = ReturnType<ReturnType<typeof useProviders>["connected"]>[number]
 
 const PROVIDER_NOTES = [
-  { match: (id: string) => id === "opencode", key: "dialog.provider.opencode.note" },
+  { match: (id: string) => id === "opencode", key: "codemega.provider.zen.note" },
   { match: (id: string) => id === "opencode-go", key: "dialog.provider.opencodeGo.tagline" },
   { match: (id: string) => id === "anthropic", key: "dialog.provider.anthropic.note" },
   { match: (id: string) => id.startsWith("github-copilot"), key: "dialog.provider.copilot.note" },
   { match: (id: string) => id === "openai", key: "dialog.provider.openai.note" },
   { match: (id: string) => id === "google", key: "dialog.provider.google.note" },
-  { match: (id: string) => id === "openrouter", key: "dialog.provider.openrouter.note" },
+  // Codemega: como é o acesso grátis de cada provedor.
+  { match: (id: string) => id === "openrouter", key: "codemega.provider.openrouter.note" },
+  { match: (id: string) => id === "nvidia", key: "codemega.provider.nvidia.note" },
+  { match: (id: string) => id === "ollama-cloud", key: "codemega.provider.ollama.note" },
+  { match: (id: string) => id === "groq", key: "codemega.provider.groq.note" },
+  { match: (id: string) => id === "mistral", key: "codemega.provider.mistral.note" },
+  { match: (id: string) => id === "huggingface", key: "codemega.provider.huggingface.note" },
+  { match: (id: string) => id === "cerebras", key: "codemega.provider.cerebras.note" },
   { match: (id: string) => id === "vercel", key: "dialog.provider.vercel.note" },
 ] as const
+
+/** Codemega: provedores com acesso grátis, marcados como recomendados. */
+const FREE_PROVIDERS = new Set(["opencode", "openrouter", "nvidia", "ollama-cloud"])
 
 export const SettingsProviders: Component<{
   directory: string | undefined
@@ -552,7 +562,7 @@ export const SettingsProviders: Component<{
                         <span class="settings-provider-name">
                           {item.name}
                         </span>
-                        <Show when={item.id === "opencode" || item.id === "opencode-go"}>
+                        <Show when={FREE_PROVIDERS.has(item.id)}>
                           <Badge>{language.t("dialog.provider.tag.recommended")}</Badge>
                         </Show>
                       </div>

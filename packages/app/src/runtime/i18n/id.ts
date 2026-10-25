@@ -389,7 +389,7 @@ export const dict = {
   "error.chain.responseBody": "Isi respons:\n{{body}}",
   "error.chain.didYouMean": "Maksud Anda: {{suggestions}}",
   "error.chain.modelNotFound": "Model tidak ditemukan: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Periksa nama penyedia/model di konfigurasi Anda (opencode.json)",
+  "error.chain.checkConfig": "Periksa nama penyedia/model di konfigurasi Anda (codemega.json)",
   "error.chain.mcpFailed": 'Server MCP "{{name}}" gagal. Catatan: Codemega belum mendukung autentikasi MCP.',
   "error.chain.providerAuthFailed": "Autentikasi penyedia gagal ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -522,7 +522,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Keahlian",
   "settings.extensions.availableAll": "Tersedia untuk semua proyek",
-  "settings.extensions.manageConfig": "Kelola di opencode.json",
+  "settings.extensions.manageConfig": "Kelola di codemega.json",
   "settings.extensions.addSkills": "Cara menambahkan keahlian",
 
   "project.settings.extensions.description": "Lihat ekstensi yang tersedia untuk proyek ini",
@@ -734,7 +734,7 @@ export const dict = {
   "command.project.copyID": "Salin ID Proyek",
   "command.session.copyID": "Salin ID Sesi",
   "server.row.incompatible":
-    "Server ini menjalankan Codemega {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan ke Codemega V2 untuk melanjutkan.",
+    "Server ini menjalanka Codemega {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan ke Codemega V2 untuk melanjutkan.",
   "toast.session.copyID.failed.title": "Gagal menyalin ID sesi",
   "toast.session.copyID.failed.description": "Terjadi kesalahan saat menyalin ID sesi",
   "toast.project.copyID.failed.title": "Gagal menyalin ID proyek",
@@ -744,7 +744,7 @@ export const dict = {
   "error.page.action.reload": "Muat ulang",
   "session.error.incompatible": "Versi server ini tidak didukung",
   "session.error.incompatible.description":
-    "{{server}} menjalankan Codemega {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan server ke Codemega V2 untuk melanjutkan.",
+    "{{server}} menjalanka Codemega {{version}}, yang tidak kompatibel dengan aplikasi ini. Tingkatkan server ke Codemega V2 untuk melanjutkan.",
   "session.background.moveInline": "Tekan {{keybind}} untuk memindahkan pekerjaan yang berjalan ke latar belakang",
   "settings.general.row.terminalPlacement.title": "Penempatan terminal",
   "settings.general.row.terminalPlacement.description": "Pilih tempat terminal dibuka dalam sesi",
@@ -860,8 +860,8 @@ export const dict = {
   "server.connect.address.invalid": "Masukkan alamat server HTTP atau HTTPS yang valid.",
   "server.connect.failed": "Tidak dapat terhubung. Periksa alamat server dan kata sandi, lalu coba lagi.",
   "server.connect.scan": "Pindai kode QR",
-  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh opencode pair.",
-  "server.connect.scan.invalid": "Ini bukan kode pemasangan Codemega. Pindai kode yang ditampilkan oleh opencode pair.",
+  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh codemega pair.",
+  "server.connect.scan.invalid": "Ini bukan kode pemasanga Codemega. Pindai kode yang ditampilkan oleh codemega pair.",
   "server.connect.camera": "Kamera pemasangan",
   "server.connect.camera.starting": "Membuka kamera…",
   "server.connect.mixedContent":

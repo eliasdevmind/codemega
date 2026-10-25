@@ -23,8 +23,9 @@
 }
 
 [data-color-scheme="dark"] [data-component="new-session-wordmark"] {
-  /* Preserve the previous dark highlight strength: 0.16 × 0.7 × 0.6. */
-  --wordmark-shimmer-opacity: 0.0672;
+  /* Codemega: o logotipo agora é colorido e inteiro; o brilho passa leve por cima. */
+  --wordmark-shimmer-opacity: 0.35;
+  filter: drop-shadow(0 0 28px rgba(124, 58, 237, 0.28));
 }
 
 /* Oversizing the mask moves its highlight physically left to right, including in RTL. */

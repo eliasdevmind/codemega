@@ -340,7 +340,7 @@ export const dict = {
   "error.chain.responseBody": "Javob organi:\n{{body}}",
   "error.chain.didYouMean": "Buni nazarda tutdingizmi: {{suggestions}}",
   "error.chain.modelNotFound": "Model topilmadi: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Konfiguratsiya (opencode.json) provayder/model nomlarini tekshiring",
+  "error.chain.checkConfig": "Konfiguratsiya (codemega.json) provayder/model nomlarini tekshiring",
   "error.chain.mcpFailed":
     "MCP \"{{name}}\" serveri muvaffaqiyatsiz tugadi. E'tibor bering, Codemega hali MCP autentifikatsiyasini qo'llab-quvvatlamaydi.",
   "error.chain.providerAuthFailed": "Provayder autentifikatsiyasi amalga oshmadi ({{provider}}): {{message}}",
@@ -616,7 +616,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP-lar",
   "settings.extensions.tab.skills": "Ko‘nikmalar",
   "settings.extensions.availableAll": "Barcha loyihalar uchun mavjud",
-  "settings.extensions.manageConfig": "opencode.json faylida boshqarish",
+  "settings.extensions.manageConfig": "codemega.json faylida boshqarish",
   "settings.extensions.addSkills": "Ko‘nikmalarni qanday qo‘shish kerak",
   "project.settings.extensions.description": "Ushbu loyiha uchun mavjud kengaytmalarni ko‘ring",
   "project.settings.extensions.tab.lsps": "LSP-lar",
@@ -667,7 +667,7 @@ export const dict = {
   "command.project.copyID": "Loyiha ID-sini nusxalash",
   "command.session.copyID": "Sessiya ID-sini nusxalash",
   "server.row.incompatible":
-    "Bu server ushbu ilovaga mos kelmaydigan Codemega {{version}} versiyasini ishlatmoqda. Davom etish uchun uni Codemega V2 versiyasiga yangilang.",
+    "Bu server ushbu ilovaga mos kelmaydiga Codemega {{version}} versiyasini ishlatmoqda. Davom etish uchun uni Codemega V2 versiyasiga yangilang.",
   "toast.session.copyID.failed.title": "Sessiya ID-sini nusxalab bo‘lmadi",
   "toast.session.copyID.failed.description": "Sessiya ID-sini nusxalashda xatolik yuz berdi",
   "toast.project.copyID.failed.title": "Loyiha ID-sini nusxalab bo‘lmadi",
@@ -677,7 +677,7 @@ export const dict = {
   "error.page.action.reload": "Qayta yuklash",
   "session.error.incompatible": "Bu server versiyasi qo‘llab-quvvatlanmaydi",
   "session.error.incompatible.description":
-    "{{server}} ushbu ilovaga mos kelmaydigan Codemega {{version}} versiyasini ishlatmoqda. Davom etish uchun serverni Codemega V2 versiyasiga yangilang.",
+    "{{server}} ushbu ilovaga mos kelmaydiga Codemega {{version}} versiyasini ishlatmoqda. Davom etish uchun serverni Codemega V2 versiyasiga yangilang.",
   "session.background.moveInline": "Bajarilayotgan ishni fonga o‘tkazish uchun {{keybind}} tugmasini bosing",
   "settings.general.row.terminalPlacement.title": "Terminal joylashuvi",
   "settings.general.row.terminalPlacement.description": "Sessiyalarda terminal qayerda ochilishini tanlang",
@@ -795,8 +795,8 @@ export const dict = {
   "server.connect.address.invalid": "Yaroqli HTTP yoki HTTPS server manzilini kiriting.",
   "server.connect.failed": "Ulanib bo‘lmadi. Server manzili va parolni tekshiring, keyin qayta urinib ko'ring.",
   "server.connect.scan": "QR kodini skanerlang",
-  "server.connect.scan.description": "Kamerani opencode pair koʻrsatgan QR kodga qarating.",
-  "server.connect.scan.invalid": "Bu Codemega ulash kodi emas. opencode pair koʻrsatgan kodni skanerlang.",
+  "server.connect.scan.description": "Kamerani codemega pair koʻrsatgan QR kodga qarating.",
+  "server.connect.scan.invalid": "Bu Codemega ulash kodi emas. codemega pair koʻrsatgan kodni skanerlang.",
   "server.connect.camera": "Kamerani ulash",
   "server.connect.camera.starting": "Kamera ochilmoqda…",
   "server.connect.mixedContent":
