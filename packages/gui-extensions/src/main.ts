@@ -1,4 +1,5 @@
 import { Extension } from "./sdk/main"
+import producao from "./producao"
 import context from "./context"
 import btw from "./btw"
 import debug from "./debug"
@@ -18,6 +19,7 @@ import microsoftOffice from "./microsoft-office"
  * checks that it provides every Ipc the renderer composition uses.
  */
 export const builtins = Extension.compose(
+  producao,
   context,
   btw,
   { ...debug, main: () => import("./debug/main") },

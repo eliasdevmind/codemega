@@ -89,11 +89,13 @@ export const Plugin = define({
       const configuredDefault = Config.latest(loaded.documents, "default_agent")
       // Codemega: a lista global de modelos de reserva vale para todo agente que não tiver a sua.
       const globalFallback = Config.latest(loaded.documents, "fallback")
+      const globalResume = Config.latest(loaded.documents, "resume")
       if (configuredDefault !== undefined) editor.default(Agent.ID.make(configuredDefault))
       for (const current of editor.list()) {
         editor.update(current.id, (agent) => {
           agent.permissions.push(...permissions)
           if (globalFallback !== undefined) agent.fallback = globalFallback.map(toModelRef)
+          if (globalResume !== undefined) agent.resume = [...globalResume]
         })
       }
 
@@ -115,6 +117,7 @@ export const Plugin = define({
                 ...(item.model.variant === undefined ? {} : { variant: item.model.variant }),
               }
             if (item.fallback !== undefined) agent.fallback = item.fallback.map(toModelRef)
+            if (item.resume !== undefined) agent.resume = [...item.resume]
             if (item.request !== undefined) {
               Object.assign(agent.request.headers, item.request.headers ?? {})
               Object.assign(agent.request.body, item.request.body ?? {})

@@ -25,8 +25,9 @@ const tokenSharingMessages = {
     "This ChatGPT connection isn't authorized for this request. Reconnect to ChatGPT or choose another connection.",
 }
 
+// Codemega: sem oferta de plano pago; a lista de reserva (`fallback`) e a retomada automática (`resume`) seguem sozinhas.
 const FREE_USAGE_LIMIT_MESSAGE =
-  "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+  "Cota grátis esgotada. Conecte outro provedor (Configurações → Provedores) ou ponha modelos de reserva em \"fallback\"; o Codemega troca de modelo e retoma sozinho."
 
 export function toSessionError(cause: unknown): SessionError.Error {
   if (cause instanceof AIError) {

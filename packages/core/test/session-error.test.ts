@@ -99,7 +99,8 @@ describe("toSessionError", () => {
     expect(SessionRunnerRetry.isRetryable(free)).toBe(false)
     expect(toSessionError(free)).toEqual({
       type: "provider.free-limit",
-      message: "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      message:
+        "Cota grátis esgotada. Conecte outro provedor (Configurações → Provedores) ou ponha modelos de reserva em \"fallback\"; o Codemega troca de modelo e retoma sozinho.",
       status: 429,
       response: { body: JSON.stringify(freeBody) },
       retryAfterMs: 3_600_000,

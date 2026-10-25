@@ -737,7 +737,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} нафари дигар",
   "settings.about.firstPublished": "Бори аввал дар Миссури, ИМА нашр шудааст",
   "settings.about.firstIllustrated": "Бори аввал дар Лондон, Англия мусаввар шудааст",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "github.com/eliasdevmind/codemega",
   "settings.about.description": "Codemega, агенти рамзнависии манбаи кушода",
   "settings.about.trademark": "Codemega тамғаи тиҷории бақайдгирифтаи Anomaly Innovations, Inc. мебошад.",
   "settings.about.typeset": "Бо Inter ва IBM Plex Mono ҳуруфчинӣ шудааст",

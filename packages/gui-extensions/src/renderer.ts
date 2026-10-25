@@ -1,4 +1,7 @@
 import { Extension, type Definition } from "./sdk"
+// Codemega: painel Produção ao vivo, primeiro da lista.
+import producao from "./producao"
+import producaoRenderer from "./producao/renderer"
 import context from "./context"
 import contextRenderer from "./context/renderer"
 import btw from "./btw"
@@ -36,6 +39,7 @@ const eager = (setup: Awaited<ReturnType<NonNullable<Definition["renderer"]>>>["
  * checks this composition against the main one.
  */
 export const builtins = Extension.compose(
+  { ...producao, renderer: eager(producaoRenderer) },
   { ...context, renderer: eager(contextRenderer) },
   { ...btw, renderer: eager(btwRenderer) },
   { ...debug, renderer: eager(debugRenderer) },

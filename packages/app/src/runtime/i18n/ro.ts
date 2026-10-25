@@ -739,7 +739,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} de alți colaboratori",
   "settings.about.firstPublished": "Prima dată publicată în Missouri, SUA",
   "settings.about.firstIllustrated": "Ilustrat pentru prima dată la Londra, Anglia",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "github.com/eliasdevmind/codemega",
   "settings.about.description": "Codemega, agentul de codare open source",
   "settings.about.trademark": "Codemega este o marcă înregistrată a Anomaly Innovations, Inc.",
   "settings.about.typeset": "Compoziție în Inter și IBM Plex Mono",

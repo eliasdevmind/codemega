@@ -143,7 +143,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} muuta",
   "settings.about.firstPublished": "Julkaistu ensimmäisen kerran Missourissa, Yhdysvalloissa",
   "settings.about.firstIllustrated": "Kuvitettu ensimmäisen kerran Lontoossa, Englannissa",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "github.com/eliasdevmind/codemega",
   "settings.about.description": "Codemega, avoimen lähdekoodin koodausagentti",
   "settings.about.trademark": "Codemega on Anomaly Innovations, Inc:n rekisteröity tavaramerkki.",
   "settings.about.typeset": "Kirjasinlajit Inter ja IBM Plex Mono",

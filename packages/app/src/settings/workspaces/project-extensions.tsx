@@ -25,6 +25,7 @@ import { ProjectFolderMissing } from "./project-folder-missing"
 import { configuredLanguageServers } from "./project-lsp"
 import { SettingsList } from "@/settings/list"
 import "./project.css"
+import { CODEMEGA_GUIDE } from "@/codemega/links"
 
 type SkillItem = {
   name: string
@@ -379,7 +380,7 @@ export const ProjectSettingsExtensions: Component<{
                 kind="skills"
                 empty={projectSkills().length === 0}
                 action={
-                  <ExternalLink class="settings-extension-link" href="https://opencode.ai/v2/docs/skills">
+                  <ExternalLink class="settings-extension-link" href={CODEMEGA_GUIDE}>
                     {language.t("settings.extensions.addSkills")}
                   </ExternalLink>
                 }

@@ -26,6 +26,8 @@ export const Info = Schema.Struct({
   model: Model.Ref.pipe(optional),
   // Codemega: modelos de reserva, em ordem (veja session/runner/llm.ts).
   fallback: Schema.Array(Model.Ref).pipe(optional),
+  // Codemega: minutos entre retomadas automáticas quando todos os modelos falharam.
+  resume: Schema.Array(Schema.Number).pipe(optional),
   request: Provider.Request,
   system: Schema.String.pipe(optional),
   description: Schema.String.pipe(optional),

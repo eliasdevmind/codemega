@@ -57,7 +57,7 @@ interface Input {
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   readonly recoverContinuation: boolean
-  /** Codemega: true when the runner still has a fallback model to switch to. */
+  /** Codemega: true when the runner can still switch to a fallback model or pause and resume later. */
   readonly fallback: boolean
   /** The runner owns compaction policy; the attempt invokes it only before durable output. */
   readonly recoverOverflow: Effect.Effect<boolean>
@@ -222,8 +222,11 @@ export const make = Effect.gen(function* () {
           yield* publisher.startAssistant()
           return Outcome.Retry({ error: llmError, decision: retry })
         }
-        if (llmError && input.fallback && !recorded.outputStarted && FALLBACK_ERRORS.has(llmError.type))
+        if (llmError && input.fallback && !recorded.outputStarted && FALLBACK_ERRORS.has(llmError.type)) {
+          // Like a retry, the next attempt (other model, or the same after a pause) continues this assistant message.
+          yield* publisher.startAssistant()
           return Outcome.Fallback({ error: llmError })
+        }
         if (llmError) yield* publisher.failAssistant(llmError)
 
         for (const decline of tools.declines)

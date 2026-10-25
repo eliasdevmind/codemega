@@ -13,6 +13,7 @@ import { ExternalLink } from "@/runtime/platform/external-link"
 import { SettingsList } from "@/settings/list"
 import type { SettingsView } from "@/settings/surface"
 import "@/settings/settings.css"
+import { CODEMEGA_GUIDE } from "@/codemega/links"
 
 interface McpRowItem {
   name: string
@@ -214,7 +215,7 @@ export const SettingsExtensions: Component<{
                 <span class="settings-extension-heading text-13-medium">
                   {language.t("settings.extensions.availableAll")}
                 </span>
-                <ExternalLink class="settings-extension-link text-13-regular" href="https://opencode.ai/v2/docs/skills">
+                <ExternalLink class="settings-extension-link text-13-regular" href={CODEMEGA_GUIDE}>
                   {language.t("settings.extensions.addSkills")}
                 </ExternalLink>
               </div>

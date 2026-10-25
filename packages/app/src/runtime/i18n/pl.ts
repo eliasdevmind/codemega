@@ -757,7 +757,7 @@ export const dict = {
   "settings.about.otherContributor.other": "{{count}} innego",
   "settings.about.firstPublished": "Opublikowano po raz pierwszy w Missouri, USA",
   "settings.about.firstIllustrated": "Pierwsza ilustracja w Londynie, w Anglii",
-  "settings.about.website": "www.opencode.ai",
+  "settings.about.website": "github.com/eliasdevmind/codemega",
   "settings.about.description": "Codemega, agent kodujący typu open source",
   "settings.about.trademark": "Codemega jest zastrzeżonym znakiem towarowym firmy Anomaly Innovations, Inc.",
   "settings.about.typeset": "Zestaw w Inter i IBM Plex Mono",

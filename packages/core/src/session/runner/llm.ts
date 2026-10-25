@@ -199,6 +199,9 @@ const layer = Layer.effect(
       return selected
     })
 
+    /** Codemega: minutes between automatic resumes when no model is left (about 5.5 hours in total). */
+    const DEFAULT_RESUME = [5, 15, 30, 60, 60, 60, 60, 60]
+
     /** Codemega: the model each Session switched to after a fallback, kept for its next Steps. */
     const fallbackModels = new Map<SessionSchema.ID, NonNullable<SessionSchema.Info["model"]>>()
     const sameModel = (left: { providerID: string; id: string }, right: { providerID: string; id: string }) =>
@@ -211,6 +214,7 @@ const layer = Layer.effect(
       const retry = yield* SessionRunnerRetry.make(bus, sessionID)
       // Codemega: start on the model a previous Step fell back to; the first Step reloads to apply it.
       const tried: Array<{ providerID: string; id: string }> = []
+      let resumes = 0
       let initial: SessionContext.Loaded | undefined = fallbackModels.has(sessionID) ? undefined : first
       let recoverOverflow = true
       let recoverContinuation = true
@@ -300,7 +304,7 @@ const layer = Layer.effect(
               retry: proposed,
             }),
           recoverContinuation,
-          fallback: nextFallback !== undefined,
+          fallback: nextFallback !== undefined || resumes < (loaded.agent.info.resume ?? DEFAULT_RESUME).length,
           recoverOverflow: Effect.suspend(() =>
             recoverOverflow
               ? compaction
@@ -371,14 +375,31 @@ const layer = Layer.effect(
             recoverContinuation = false
           }),
           Fallback: Effect.fnUntraced(function* (outcome) {
-            if (!nextFallback) return yield* new StepFailedError({ error: outcome.error })
+            if (!nextFallback) {
+              // Codemega: no model left — pause (the app shows the countdown), then start over from the first model.
+              const minutes = loaded.agent.info.resume ?? DEFAULT_RESUME
+              if (resumes >= minutes.length) return yield* new StepFailedError({ error: outcome.error })
+              const delay = Math.max(0, minutes[resumes]) * 60_000
+              resumes++
+              yield* Effect.logWarning("codemega resume scheduled", {
+                minutes: minutes[resumes - 1],
+                attempt: resumes,
+                error: outcome.error.type,
+              })
+              fallbackModels.delete(sessionID)
+              tried.length = 0
+              return yield* retry.wait({
+                decision: { retry: true, attempt: resumes, delay },
+                error: outcome.error,
+                assistantMessageID,
+              })
+            }
             yield* Effect.logWarning("codemega fallback", {
               from: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
               to: `${nextFallback.providerID}/${nextFallback.id}`,
               error: outcome.error.type,
             })
             fallbackModels.set(sessionID, nextFallback)
-            assistantMessageID = SessionMessage.ID.create()
           }),
         })
         if (completed !== undefined) return completed

@@ -37,6 +37,10 @@ export class Info extends Schema.Class<Info>("Config.Info")({
     description:
       "Codemega: models to try, in order, when the current one fails with quota, free limit, rate limit, auth, timeout or connection errors",
   }),
+  resume: Schema.Array(Schema.Number).pipe(optional).annotate({
+    description:
+      "Codemega: minutes to wait between automatic resume attempts after every model failed (quota, limit, connection); [] disables",
+  }),
   default_agent: Schema.String.pipe(optional).annotate({
     description: "Default primary agent to use when no session agent is selected",
   }),

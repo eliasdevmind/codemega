@@ -600,7 +600,8 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
       region(tab: Tab | undefined, region: TabRegion) {
         if (!tab) return false
 
-        return regions[tabKey(tab)]?.[region] ?? false
+        // Codemega: o painel lateral (Produção ao vivo) começa aberto; o usuário pode fechar.
+        return regions[tabKey(tab)]?.[region] ?? region === "side"
       },
       setRegion(tab: Tab | undefined, region: TabRegion, opened: boolean) {
         if (!tab) return

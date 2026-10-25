@@ -7,6 +7,7 @@ import { SettingsList } from "@/settings/list"
 import { SettingsRow } from "@/settings/row"
 import { createAppearanceSettingsController, type AppearanceSettingsController } from "@/settings/general/controllers"
 import "@/settings/settings.css"
+import { CODEMEGA_GUIDE } from "@/codemega/links"
 
 const schemeOptions: ("system" | "light" | "dark")[] = ["system", "light", "dark"]
 
@@ -107,7 +108,7 @@ export const SettingsAppearance: Component = () => {
               description={
                 <>
                   {language.t("settings.general.row.theme.description")}{" "}
-                  <ExternalLink class="settings-link" href="https://opencode.ai/v2/docs/themes">
+                  <ExternalLink class="settings-link" href={CODEMEGA_GUIDE}>
                     {language.t("common.learnMore")}
                   </ExternalLink>
                 </>

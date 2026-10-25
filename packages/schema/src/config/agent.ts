@@ -12,6 +12,8 @@ export class Info extends Schema.Class<Info>("Config.Agent")({
   model: ConfigModel.Selection.pipe(optional),
   // Codemega: modelos de reserva deste agente (substitui a lista global `fallback`).
   fallback: Schema.Array(ConfigModel.Selection).pipe(optional),
+  // Codemega: minutos entre as retomadas automáticas deste agente (substitui o `resume` global).
+  resume: Schema.Array(Schema.Number).pipe(optional),
   request: ConfigProvider.Request.pipe(optional),
   system: Schema.String.pipe(optional),
   description: Schema.String.pipe(optional),
