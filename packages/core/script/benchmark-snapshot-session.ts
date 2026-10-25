@@ -159,6 +159,7 @@ const run = (snapshots: Layer.Layer<Snapshot.Service>) =>
               }),
           },
           retry: () => Effect.succeed({ retry: false as const }),
+          fallback: false,
           recoverContinuation: false,
           recoverOverflow: Effect.succeed(false),
         })

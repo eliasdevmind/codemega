@@ -9,7 +9,8 @@ import { roots } from "#global-roots"
 import { Flock } from "./flock.js"
 import { makeGlobalNode } from "./effect/app-node.js"
 
-const app = "opencode"
+// Codemega: pastas próprias, separadas das do OpenCode.
+const app = "codemega"
 const { data, cache, config, state, tmp } = roots(app)
 
 const paths = {

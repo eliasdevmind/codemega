@@ -87,9 +87,14 @@ export const Plugin = define({
         global.home,
       )
       const configuredDefault = Config.latest(loaded.documents, "default_agent")
+      // Codemega: a lista global de modelos de reserva vale para todo agente que não tiver a sua.
+      const globalFallback = Config.latest(loaded.documents, "fallback")
       if (configuredDefault !== undefined) editor.default(Agent.ID.make(configuredDefault))
       for (const current of editor.list()) {
-        editor.update(current.id, (agent) => agent.permissions.push(...permissions))
+        editor.update(current.id, (agent) => {
+          agent.permissions.push(...permissions)
+          if (globalFallback !== undefined) agent.fallback = globalFallback.map(toModelRef)
+        })
       }
 
       for (const document of loaded.documents) {
@@ -109,6 +114,7 @@ export const Plugin = define({
                 providerID: item.model.providerID,
                 ...(item.model.variant === undefined ? {} : { variant: item.model.variant }),
               }
+            if (item.fallback !== undefined) agent.fallback = item.fallback.map(toModelRef)
             if (item.request !== undefined) {
               Object.assign(agent.request.headers, item.request.headers ?? {})
               Object.assign(agent.request.body, item.request.body ?? {})
@@ -128,6 +134,14 @@ export const Plugin = define({
     })
   }),
 })
+
+function toModelRef(item: { model: string; providerID: string; variant?: string }) {
+  return {
+    id: item.model,
+    providerID: item.providerID,
+    ...(item.variant === undefined ? {} : { variant: item.variant }),
+  } as Agent.Info["model"] & {}
+}
 
 // Matches anything at or under <root>/{agent,agents,mode,modes}. No file-suffix
 // check: directory-level events such as renames carry no per-file paths.

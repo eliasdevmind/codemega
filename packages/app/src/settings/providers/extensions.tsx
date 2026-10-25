@@ -1,4 +1,6 @@
-import { Component, For, createEffect, createMemo, createResource } from "solid-js"
+import { Component, For, Show, createEffect, createMemo, createResource, createSignal } from "solid-js"
+import { Button } from "@opencode/ui/button"
+import { catalog, type CatalogEntry } from "@opencode/schema/codemega-mcp-catalog"
 import { Icon } from "@opencode/ui/icon"
 import { Switch } from "@opencode/ui/switch"
 import { Tabs } from "@opencode/ui/tabs"
@@ -48,6 +50,26 @@ export const SettingsExtensions: Component<{
       enabled: server.status.status === "connected",
     }))
   })
+
+  // Codemega: adicionar e remover servidores do catálogo grava na configuração global e recarrega a lista.
+  const [catalogBusy, setCatalogBusy] = createSignal<string>()
+  const [catalogError, setCatalogError] = createSignal<string>()
+  const installed = createMemo(() => new Set((mcpList.latest ?? []).map((server) => server.name)))
+  const setCatalogServer = async (entry: CatalogEntry, add: boolean) => {
+    if (catalogBusy()) return
+    setCatalogBusy(entry.id)
+    setCatalogError(undefined)
+    try {
+      await serverSdk.api.config.update({ mcp: { [entry.id]: add ? structuredClone(entry.server) : null } } as never)
+      // A configuração recarrega em segundo plano; dá um tempo para o servidor ligar antes de listar de novo.
+      await new Promise((done) => setTimeout(done, 1500))
+      await refetchMcp()
+    } catch (error) {
+      setCatalogError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setCatalogBusy(undefined)
+    }
+  }
 
   const handleMcpToggle = (item: McpRowItem, checked: boolean) => {
     if (item.enabled === checked || toggleMcp.isPending) return
@@ -119,6 +141,41 @@ export const SettingsExtensions: Component<{
                       <Switch checked={item.enabled} onChange={(checked) => handleMcpToggle(item, checked)} hideLabel>
                         {item.name}
                       </Switch>
+                    </div>
+                  )}
+                </For>
+              </SettingsList>
+            </div>
+            <div class="settings-section">
+              <div class="flex items-center justify-between">
+                <span class="settings-extension-heading text-13-medium">Catálogo do Codemega</span>
+                <span class="text-13-regular text-v2-text-text-muted">Um clique para adicionar ou remover</span>
+              </div>
+              <Show when={catalogError()}>
+                <span class="text-13-regular text-v2-text-text-critical">{catalogError()}</span>
+              </Show>
+              <SettingsList variant="catalog">
+                <For each={catalog}>
+                  {(entry) => (
+                    <div class="settings-extension-row">
+                      <div class="settings-extension-lead">
+                        <Icon name="mcp" class="text-v2-icon-icon-muted shrink-0" />
+                        <div class="flex min-w-0 flex-col">
+                          <span class="settings-extension-name truncate">
+                            {entry.name} <span class="text-v2-text-text-muted">· {entry.category}</span>
+                          </span>
+                          <span class="text-12-regular text-v2-text-text-muted">{entry.description}</span>
+                        </div>
+                      </div>
+                      <Button
+                        size="small"
+                        variant="neutral"
+                        icon={installed().has(entry.id) ? undefined : "plus"}
+                        disabled={catalogBusy() !== undefined}
+                        onClick={() => void setCatalogServer(entry, !installed().has(entry.id))}
+                      >
+                        {catalogBusy() === entry.id ? "…" : installed().has(entry.id) ? "Remover" : "Adicionar"}
+                      </Button>
                     </div>
                   )}
                 </For>

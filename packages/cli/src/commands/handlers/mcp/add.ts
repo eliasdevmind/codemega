@@ -1,9 +1,10 @@
-import { EOL } from "node:os"
+import { EOL, homedir } from "node:os"
 import path from "node:path"
 import { readFile, stat, writeFile } from "node:fs/promises"
 import { Effect, Option } from "effect"
 import { applyEdits, modify } from "jsonc-parser"
 import { Global } from "@opencode/util/global"
+import { catalog, resolve } from "@opencode/schema/codemega-mcp-catalog"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 
@@ -19,6 +20,15 @@ export default Runtime.handler(
     const command = dash === -1 ? [...input.command] : process.argv.slice(dash + 1)
 
     const hasCommand = command.length > 0
+    // Codemega: `codemega mcp add excel` usa o servidor pronto do catálogo (codemega mcp catalogo).
+    const entry = !url && !hasCommand ? catalog.find((item) => item.id === input.name) : undefined
+    if (entry) {
+      const global = yield* Global.Service
+      const configPath = yield* Effect.promise(() => resolveConfigPath(input.global ? global.config : process.cwd()))
+      yield* Effect.promise(() => write(configPath, input.name, resolve(entry, homedir())))
+      process.stdout.write(`MCP server "${input.name}" (${entry.name}) added to ${configPath}` + EOL)
+      return
+    }
     if (url && hasCommand)
       return yield* Effect.fail(new Error("Provide either --url <url> or a command after --, not both"))
     if (!url && !hasCommand) return yield* Effect.fail(new Error("Provide either --url <url> or a command after --"))
@@ -38,7 +48,12 @@ export default Runtime.handler(
 )
 
 export async function resolveConfigPath(directory: string) {
+  // Codemega: usa o arquivo que já existe (do Codemega primeiro); sem nenhum, cria codemega.json.
   const candidates = [
+    path.join(directory, "codemega.json"),
+    path.join(directory, "codemega.jsonc"),
+    path.join(directory, ".codemega", "codemega.json"),
+    path.join(directory, ".codemega", "codemega.jsonc"),
     path.join(directory, "opencode.json"),
     path.join(directory, "opencode.jsonc"),
     path.join(directory, ".opencode", "opencode.json"),
@@ -56,7 +71,7 @@ export async function resolveConfigPath(directory: string) {
   return candidates[0]
 }
 
-async function write(configPath: string, name: string, server: unknown) {
+export async function write(configPath: string, name: string, server: unknown) {
   const text = await readFile(configPath, "utf8").catch((error) => {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") return "{}"
     throw error

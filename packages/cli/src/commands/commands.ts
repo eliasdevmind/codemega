@@ -259,6 +259,18 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             ),
           },
         }),
+        // Codemega: catálogo de servidores prontos e remoção.
+        Spec.make("catalogo", { description: "List ready-made MCP servers you can add by id (codemega mcp add <id>)" }),
+        Spec.make("remove", {
+          description: "Remove an MCP server from your configuration",
+          params: {
+            name: Argument.String("name").pipe(Argument.withDescription("Name of the MCP server")),
+            global: Flag.Boolean("global").pipe(
+              Flag.withDescription("Remove from the global config instead of the project config"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
         Spec.make("auth", {
           description: "Authenticate with an OAuth-capable remote MCP server",
           params: {

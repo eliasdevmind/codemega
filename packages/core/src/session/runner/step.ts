@@ -37,6 +37,8 @@ export type Outcome = Data.TaggedEnum<{
     readonly decision: SessionRunnerRetry.Decision
   }
   RecoverFull: {}
+  /** Codemega: the model failed before any output with an error another model may not have; try the next one. */
+  Fallback: { readonly error: SessionError.Error }
   Compacted: {}
   OutputLimit: { readonly needsContinuation: boolean }
 }>
@@ -55,9 +57,27 @@ interface Input {
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   readonly recoverContinuation: boolean
+  /** Codemega: true when the runner still has a fallback model to switch to. */
+  readonly fallback: boolean
   /** The runner owns compaction policy; the attempt invokes it only before durable output. */
   readonly recoverOverflow: Effect.Effect<boolean>
 }
+
+/** Codemega: errors that switching to another model (often another provider) can get past. */
+export const FALLBACK_ERRORS: ReadonlySet<string> = new Set([
+  "provider.quota",
+  "provider.free-limit",
+  "provider.rate-limit",
+  "provider.auth",
+  "provider.timeout",
+  "provider.transport",
+  "provider.internal",
+  "provider.no-route",
+  "provider.unknown",
+])
+
+/** Codemega: errors where retrying the same model is pointless while a fallback exists. */
+export const SWITCH_NOW_ERRORS: ReadonlySet<string> = new Set(["provider.quota", "provider.free-limit", "provider.rate-limit"])
 
 const TOOLS_INTERRUPTED = { type: "aborted", message: "Tool execution interrupted" } as const
 const STEP_INTERRUPTED = { type: "aborted", message: "Step interrupted" } as const
@@ -202,6 +222,8 @@ export const make = Effect.gen(function* () {
           yield* publisher.startAssistant()
           return Outcome.Retry({ error: llmError, decision: retry })
         }
+        if (llmError && input.fallback && !recorded.outputStarted && FALLBACK_ERRORS.has(llmError.type))
+          return Outcome.Fallback({ error: llmError })
         if (llmError) yield* publisher.failAssistant(llmError)
 
         for (const decline of tools.declines)

@@ -207,6 +207,8 @@ export function normalize(input: unknown): Result {
     $schema: Info.fields.$schema,
     shell: Info.fields.shell,
     default_agent: Info.fields.default_agent,
+    // Codemega: modelos de reserva.
+    fallback: Info.fields.fallback,
     share: Info.fields.share,
     enterprise: Info.fields.enterprise,
     username: Info.fields.username,

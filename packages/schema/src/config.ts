@@ -33,6 +33,10 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   model: ConfigModel.Selection.pipe(optional).annotate({
     description: "Default model to use when no session or agent model is selected",
   }),
+  fallback: Schema.Array(ConfigModel.Selection).pipe(optional).annotate({
+    description:
+      "Codemega: models to try, in order, when the current one fails with quota, free limit, rate limit, auth, timeout or connection errors",
+  }),
   default_agent: Schema.String.pipe(optional).annotate({
     description: "Default primary agent to use when no session agent is selected",
   }),
@@ -114,7 +118,9 @@ export class Info extends Schema.Class<Info>("Config.Info")({
 }) {}
 
 export const Patch = Schema.Struct({
-  shell: Schema.NullOr(Schema.String),
+  shell: Schema.NullOr(Schema.String).pipe(optional),
+  // Codemega: adiciona (objeto) ou remove (null) servidores MCP na configuração global, pelo app.
+  mcp: Schema.Record(Schema.String, Schema.NullOr(ConfigMCP.Server)).pipe(optional),
 }).annotate({ identifier: "Config.Patch" })
 export interface Patch extends Schema.Schema.Type<typeof Patch> {}
 

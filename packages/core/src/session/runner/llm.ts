@@ -199,18 +199,58 @@ const layer = Layer.effect(
       return selected
     })
 
+    /** Codemega: the model each Session switched to after a fallback, kept for its next Steps. */
+    const fallbackModels = new Map<SessionSchema.ID, NonNullable<SessionSchema.Info["model"]>>()
+    const sameModel = (left: { providerID: string; id: string }, right: { providerID: string; id: string }) =>
+      left.providerID === right.providerID && left.id === right.id
+
     /** Owns logical Step policy; each attempt owns its streaming, tools, and durable settlement. */
     const runStep = Effect.fn("SessionRunner.runStep")(function* (first: SessionContext.Loaded, step: number) {
       const sessionID = first.session.id
       let assistantMessageID = SessionMessage.ID.create()
       const retry = yield* SessionRunnerRetry.make(bus, sessionID)
-      let initial: SessionContext.Loaded | undefined = first
+      // Codemega: start on the model a previous Step fell back to; the first Step reloads to apply it.
+      const tried: Array<{ providerID: string; id: string }> = []
+      let initial: SessionContext.Loaded | undefined = fallbackModels.has(sessionID) ? undefined : first
       let recoverOverflow = true
       let recoverContinuation = true
       while (true) {
         // Reuse boundary preparation once; retries refresh context without delivering more input.
-        const loaded = initial ?? (yield* prepareContext(sessionID).pipe(Effect.flatMap(context.load)))
+        let loaded = initial
+        if (!loaded) {
+          const selected = yield* prepareContext(sessionID)
+          while (!loaded) {
+            const override = fallbackModels.get(sessionID)
+            const result = yield* context
+              .load(override ? { ...selected, session: { ...selected.session, model: override } } : selected)
+              .pipe(
+                Effect.map((value) => ({ value })),
+                // Codemega: a fallback model from a provider that isn't connected is skipped, not fatal.
+                Effect.catchTag("SessionRunnerModel.ModelUnavailableError", (error) =>
+                  override ? Effect.succeed({ unavailable: override }) : Effect.fail(error),
+                ),
+              )
+            if ("value" in result) {
+              loaded = result.value
+              continue
+            }
+            tried.push(result.unavailable)
+            const next = (selected.agent.info.fallback ?? []).find(
+              (candidate) => !tried.some((item) => sameModel(item, candidate)),
+            )
+            yield* Effect.logWarning("codemega fallback skipped", {
+              model: `${result.unavailable.providerID}/${result.unavailable.id}`,
+              reason: "model unavailable (provider not connected?)",
+            })
+            if (next) fallbackModels.set(sessionID, next)
+            else fallbackModels.delete(sessionID)
+          }
+        }
         initial = undefined
+        if (!tried.some((item) => sameModel(item, loaded.model.ref))) tried.push(loaded.model.ref)
+        const nextFallback = (loaded.agent.info.fallback ?? []).find(
+          (candidate) => !tried.some((item) => sameModel(item, candidate)),
+        )
         const compacted = yield* compaction.compact({ reason: "auto", context: loaded })
         if (compacted.status === "failed") return yield* new StepFailedError({ error: compacted.error })
         if (compacted.status === "completed") {
@@ -248,7 +288,10 @@ const layer = Layer.effect(
           model: loaded.model,
           prepared,
           retry: (cause, error, proposed) =>
-            retry.decide({
+            // Codemega: with a fallback ready, quota and rate limits switch models now instead of waiting out retries.
+            nextFallback && SessionStep.SWITCH_NOW_ERRORS.has(error.type)
+              ? Effect.succeed({ retry: false } as const)
+              : retry.decide({
               cause,
               error,
               agent: loaded.agent.id,
@@ -257,6 +300,7 @@ const layer = Layer.effect(
               retry: proposed,
             }),
           recoverContinuation,
+          fallback: nextFallback !== undefined,
           recoverOverflow: Effect.suspend(() =>
             recoverOverflow
               ? compaction
@@ -325,6 +369,16 @@ const layer = Layer.effect(
           }),
           RecoverFull: Effect.fnUntraced(function* () {
             recoverContinuation = false
+          }),
+          Fallback: Effect.fnUntraced(function* (outcome) {
+            if (!nextFallback) return yield* new StepFailedError({ error: outcome.error })
+            yield* Effect.logWarning("codemega fallback", {
+              from: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
+              to: `${nextFallback.providerID}/${nextFallback.id}`,
+              error: outcome.error.type,
+            })
+            fallbackModels.set(sessionID, nextFallback)
+            assistantMessageID = SessionMessage.ID.create()
           }),
         })
         if (completed !== undefined) return completed
